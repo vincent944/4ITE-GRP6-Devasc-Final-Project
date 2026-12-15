@@ -9,11 +9,9 @@ load_dotenv()
 def get_device_netconf_status(host: str, port: int, user: str, password: str) -> dict:
     """Connects via NETCONF to retrieve the target router's hostname."""
     netconf_filter = """
-    <filter>
-      <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
-        <hostname/>
-      </native>
-    </filter>
+    <native xmlns="http://cisco.com/ns/yang/Cisco-IOS-XE-native">
+      <hostname/>
+    </native>
     """
     try:
         with manager.connect(
@@ -24,7 +22,7 @@ def get_device_netconf_status(host: str, port: int, user: str, password: str) ->
             hostkey_verify=False,
             timeout=10
         ) as m:
-            reply = m.get_config(source="running", filter=netconf_filter)
+            reply = m.get_config(source="running", filter=("subtree", netconf_filter))
             root = ET.fromstring(reply.xml)
             hostname_el = root.find(".//{http://cisco.com/ns/yang/Cisco-IOS-XE-native}hostname")
             hostname = hostname_el.text if hostname_el is not None else "IOS-XE-Device"
@@ -65,4 +63,3 @@ if __name__ == "__main__":
         f"**Member 2 Test:** NETCONF Device `{dev['hostname']}` Reachable: `{dev['reachable']}`"
     )
     print("Webex HTTP Status:", code)
-    
