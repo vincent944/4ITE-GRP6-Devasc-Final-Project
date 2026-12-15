@@ -30,7 +30,7 @@ def get_device_netconf_status(host: str, port: int, user: str, password: str) ->
             hostname = hostname_el.text if hostname_el is not None else "IOS-XE-Device"
             return {"reachable": True, "hostname": hostname}
     except Exception as e:
-        return {"reachable": False, "hostname": f"Unreachable ({str(e)[:40]})"}
+        return {"reachable": False, "hostname": f"Unreachable ({type(e).__name__})"}
 
 def send_webex_notification(summary_markdown: str) -> int:
     """Posts the environment & device readiness report to Webex Teams."""
@@ -55,13 +55,14 @@ def send_webex_notification(summary_markdown: str) -> int:
 
 if __name__ == "__main__":
     dev = get_device_netconf_status(
-        os.getenv("NETCONF_HOST", "sandbox-iosxe-latest-1.cisco.com"),
-        int(os.getenv("NETCONF_PORT", 830)),
-        os.getenv("NETCONF_USER", "developer"),
-        os.getenv("NETCONF_PASS", "C1sco12345")
+        os.getenv("NETCONF_HOST"),
+        int(os.getenv("NETCONF_PORT", "830")),
+        os.getenv("NETCONF_USER"),
+        os.getenv("NETCONF_PASS"),
     )
     print("NETCONF Result:", dev)
     code = send_webex_notification(
         f"**Member 2 Test:** NETCONF Device `{dev['hostname']}` Reachable: `{dev['reachable']}`"
     )
     print("Webex HTTP Status:", code)
+    
